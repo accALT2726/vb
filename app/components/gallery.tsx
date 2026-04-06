@@ -1,281 +1,340 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
-import useEmblaCarousel from 'embla-carousel-react'
-import Autoplay from 'embla-carousel-autoplay'
+import { ReactNode, useState, useEffect, useCallback, useRef } from 'react'
+import Image from 'next/image'
+import { IconChevronLeft, IconChevronRight, IconX, IconMaximize } from '@tabler/icons-react'
 
-const TOTAL_IMAGES = 35
-const images = Array.from({ length: TOTAL_IMAGES }, (_, i) => `/${i + 1}.jpg`)
+interface GalleryProps {
+  images: string[]
+  className?: string
+  children?: ReactNode
+  aspectRatio?: '16/9' | '4/3' | '1/1' | '3/2'
+  showThumbnails?: boolean
+  captions?: string[]
+}
 
-export function Gallery() {
-  const autoplay = Autoplay({ delay: 3500, stopOnInteraction: true, stopOnMouseEnter: true })
+export function Gallery({
+  images,
+  className,
+  children,
+  aspectRatio = '16/9',
+  showThumbnails = true,
+  captions,
+}: GalleryProps) {
+  const [curImage, setCurImage] = useState(0)
+  const [lightbox, setLightbox] = useState(false)
+  const [dragStart, setDragStart] = useState<number | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const [dragOffset, setDragOffset] = useState(0)
+  const thumbsRef = useRef<HTMLDivElement>(null)
+  const didDrag = useRef(false)
 
-  const [emblaRef, emblaApi] = useEmblaCarousel(
-    { loop: true, align: 'center', skipSnaps: false, dragFree: false },
-    [autoplay]
-  )
+  if (!images?.length) return null
 
-  const [thumbRef, thumbApi] = useEmblaCarousel({
-    containScroll: 'keepSnaps',
-    dragFree: true,
-    align: 'center',
-  })
-
-  const [selectedIndex, setSelectedIndex] = useState(0)
-  const [scrollSnaps, setScrollSnaps] = useState<number[]>([])
-
-  const onThumbClick = useCallback(
-    (index: number) => {
-      if (!emblaApi) return
-      emblaApi.scrollTo(index)
-    },
-    [emblaApi]
-  )
-
-  const onSelect = useCallback(() => {
-    if (!emblaApi || !thumbApi) return
-    const index = emblaApi.selectedScrollSnap()
-    setSelectedIndex(index)
-    thumbApi.scrollTo(index)
-  }, [emblaApi, thumbApi])
+  const prev = useCallback(() =>
+    setCurImage(i => (i - 1 + images.length) % images.length), [images.length])
+  const next = useCallback(() =>
+    setCurImage(i => (i + 1) % images.length), [images.length])
+  const goTo = useCallback((i: number) => setCurImage(i), [])
 
   useEffect(() => {
-    if (!emblaApi) return
-    setScrollSnaps(emblaApi.scrollSnapList())
-    emblaApi.on('select', onSelect)
-    emblaApi.on('reInit', onSelect)
-    return () => {
-      emblaApi.off('select', onSelect)
-      emblaApi.off('reInit', onSelect)
+    if (!lightbox) return
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') prev()
+      if (e.key === 'ArrowRight') next()
+      if (e.key === 'Escape') setLightbox(false)
     }
-  }, [emblaApi, onSelect])
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [lightbox, prev, next])
 
-  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi])
-  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi])
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (lightbox) return
+      if (e.key === 'ArrowLeft') prev()
+      if (e.key === 'ArrowRight') next()
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [lightbox, prev, next])
 
-  return (
-    <section
-      style={{
-        background: 'var(--bg-primary)',
-        borderTop: '1px solid var(--border)',
-        borderBottom: '1px solid var(--border)',
-        padding: '96px 0',
-      }}
+  const onDragStart = (x: number) => {
+    setDragStart(x)
+    setIsDragging(false)
+    setDragOffset(0)
+    didDrag.current = false
+  }
+
+  const onDragMove = (x: number) => {
+    if (dragStart === null) return
+    const diff = x - dragStart
+    if (Math.abs(diff) > 4) {
+      setIsDragging(true)
+      didDrag.current = true
+    }
+    setDragOffset(diff)
+  }
+
+  const onDragEnd = (offset = dragOffset) => {
+    if (didDrag.current) {
+      if (offset < -50) next()
+      else if (offset > 50) prev()
+    }
+    setDragStart(null)
+    setIsDragging(false)
+    setDragOffset(0)
+  }
+
+  const aspectClass: Record<string, string> = {
+    '16/9': 'aspect-video',
+    '4/3': 'aspect-[4/3]',
+    '1/1': 'aspect-square',
+    '3/2': 'aspect-[3/2]',
+  }
+
+  const GalleryCore = ({ isLightbox = false }: { isLightbox?: boolean }) => (
+    <div
+      className={`relative w-full overflow-hidden select-none ${
+        isLightbox ? 'rounded-xl' : 'rounded-2xl'
+      } group`}
+      onMouseDown={e => onDragStart(e.clientX)}
+      onMouseMove={e => onDragMove(e.clientX)}
+      onMouseUp={e => onDragEnd(e.clientX - (dragStart ?? e.clientX))}
+      onTouchStart={e => onDragStart(e.touches[0].clientX)}
+      onTouchMove={e => onDragMove(e.touches[0].clientX)}
+      onTouchEnd={() => onDragEnd()}
+      style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
     >
-      <div className="container">
-        {/* Header */}
-        <div style={{ marginBottom: '48px' }}>
-          <span className="section-label">In Action</span>
-          <h2 style={{ letterSpacing: '-0.02em' }}>
-            Life at{' '}
-            <span style={{ color: 'var(--accent-bright)' }}>Alliance VBC</span>
-          </h2>
-          <p style={{ maxWidth: '480px', marginTop: '12px', fontSize: '1.05rem' }}>
-            A glimpse into our programs, games, and the athletes that make this club what it is.
-          </p>
-        </div>
-
-        {/* Main carousel */}
-        <div style={{ position: 'relative' }}>
-          <div
-            ref={emblaRef}
-            style={{ overflow: 'hidden', borderRadius: '16px', border: '1px solid var(--border)' }}
-          >
-            <div style={{ display: 'flex' }}>
-              {images.map((src, i) => (
-                <div
-                  key={src}
-                  style={{
-                    flex: '0 0 100%',
-                    minWidth: 0,
-                    position: 'relative',
-                    aspectRatio: '16 / 9',
-                  }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={src}
-                    alt={`Alliance VBC photo ${i + 1}`}
-                    loading={i < 3 ? 'eager' : 'lazy'}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block',
-                    }}
-                  />
-                  {/* Bottom gradient */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      height: '28%',
-                      background: 'linear-gradient(to top, rgba(0,0,0,0.55), transparent)',
-                      pointerEvents: 'none',
-                    }}
-                  />
-                  {/* Counter badge */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      bottom: '18px',
-                      left: '20px',
-                      background: 'rgba(0,0,0,0.5)',
-                      backdropFilter: 'blur(6px)',
-                      border: '1px solid rgba(255,255,255,0.12)',
-                      borderRadius: '100px',
-                      padding: '4px 12px',
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      color: 'white',
-                      letterSpacing: '0.08em',
-                    }}
-                  >
-                    {i + 1} / {TOTAL_IMAGES}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Prev arrow */}
-          <button
-            onClick={scrollPrev}
-            aria-label="Previous photo"
-            style={{
-              position: 'absolute',
-              left: '14px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              zIndex: 10,
-              width: '44px',
-              height: '44px',
-              borderRadius: '50%',
-              background: 'rgba(0,0,0,0.5)',
-              backdropFilter: 'blur(6px)',
-              border: '1px solid rgba(255,255,255,0.18)',
-              color: 'white',
-              fontSize: '22px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'background 0.18s ease, border-color 0.18s ease',
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.background = 'var(--accent)'
-              e.currentTarget.style.borderColor = 'var(--accent)'
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.background = 'rgba(0,0,0,0.5)'
-              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)'
-            }}
-          >
-            ‹
-          </button>
-
-          {/* Next arrow */}
-          <button
-            onClick={scrollNext}
-            aria-label="Next photo"
-            style={{
-              position: 'absolute',
-              right: '14px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              zIndex: 10,
-              width: '44px',
-              height: '44px',
-              borderRadius: '50%',
-              background: 'rgba(0,0,0,0.5)',
-              backdropFilter: 'blur(6px)',
-              border: '1px solid rgba(255,255,255,0.18)',
-              color: 'white',
-              fontSize: '22px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'background 0.18s ease, border-color 0.18s ease',
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.background = 'var(--accent)'
-              e.currentTarget.style.borderColor = 'var(--accent)'
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.background = 'rgba(0,0,0,0.5)'
-              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)'
-            }}
-          >
-            ›
-          </button>
-        </div>
-
-        {/* Thumbnail carousel */}
-        <div ref={thumbRef} style={{ overflow: 'hidden', marginTop: '16px' }}>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            {images.map((src, i) => (
-              <button
-                key={src}
-                onClick={() => onThumbClick(i)}
-                aria-label={`Go to photo ${i + 1}`}
-                style={{
-                  flex: '0 0 80px',
-                  height: '52px',
-                  padding: 0,
-                  border: i === selectedIndex
-                    ? '2px solid var(--accent-bright)'
-                    : '2px solid transparent',
-                  borderRadius: '8px',
-                  overflow: 'hidden',
-                  cursor: 'pointer',
-                  opacity: i === selectedIndex ? 1 : 0.45,
-                  transition: 'opacity 0.2s ease, border-color 0.2s ease',
-                  background: 'var(--bg-card)',
-                  flexShrink: 0,
-                }}
-                onMouseEnter={e => {
-                  if (i !== selectedIndex) e.currentTarget.style.opacity = '0.8'
-                }}
-                onMouseLeave={e => {
-                  if (i !== selectedIndex) e.currentTarget.style.opacity = '0.45'
-                }}
-              >
-                <img
-                  src={src}
-                  alt=""
-                  loading="lazy"
-                  draggable={false}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Dot strip */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '5px', marginTop: '20px', flexWrap: 'wrap' }}>
-          {scrollSnaps.map((_, i) => (
-            <button
+      <div className={`${isLightbox ? 'h-[70vh]' : aspectClass[aspectRatio]} w-full`}>
+        <div
+          style={{
+            display: 'flex',
+            width: `${images.length * 100}%`,
+            height: '100%',
+            transform: `translateX(calc(-${curImage * (100 / images.length)}% + ${isDragging ? dragOffset : 0}px))`,
+            transition: isDragging ? 'none' : 'transform 380ms cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+            willChange: 'transform',
+          }}
+        >
+          {images.map((src, i) => (
+            <div
               key={i}
-              onClick={() => emblaApi?.scrollTo(i)}
-              aria-label={`Go to photo ${i + 1}`}
-              style={{
-                width: i === selectedIndex ? '18px' : '5px',
-                height: '5px',
-                borderRadius: '100px',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-                background: i === selectedIndex ? 'var(--accent-bright)' : 'var(--border-strong)',
-                transition: 'width 0.25s ease, background 0.25s ease',
-              }}
-            />
+              style={{ width: `${100 / images.length}%`, height: '100%', flexShrink: 0 }}
+              className="relative"
+            >
+              <Image
+                src={src}
+                alt={captions?.[i] ?? `Photo ${i + 1}`}
+                fill
+                className="object-cover"
+                sizes={isLightbox ? '95vw' : '896px'}
+                priority={i === 0}
+                draggable={false}
+              />
+            </div>
           ))}
         </div>
       </div>
-    </section>
+
+      <div className="absolute inset-x-0 bottom-0 h-28 pointer-events-none z-10 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+
+      <button
+        onMouseDown={e => e.stopPropagation()}
+        onClick={e => { e.stopPropagation(); prev() }}
+        aria-label="Previous image"
+        className="absolute top-1/2 left-3 -translate-y-1/2 z-20
+          w-10 h-10 rounded-xl flex items-center justify-center
+          bg-black/30 hover:bg-black/60
+          border border-white/10 hover:border-white/30
+          text-white backdrop-blur-sm
+          opacity-0 group-hover:opacity-100
+          transition-all duration-200 ease-out
+          hover:scale-105 active:scale-95"
+      >
+        <IconChevronLeft size={20} stroke={2} />
+      </button>
+
+      <button
+        onMouseDown={e => e.stopPropagation()}
+        onClick={e => { e.stopPropagation(); next() }}
+        aria-label="Next image"
+        className="absolute top-1/2 right-3 -translate-y-1/2 z-20
+          w-10 h-10 rounded-xl flex items-center justify-center
+          bg-black/30 hover:bg-black/60
+          border border-white/10 hover:border-white/30
+          text-white backdrop-blur-sm
+          opacity-0 group-hover:opacity-100
+          transition-all duration-200 ease-out
+          hover:scale-105 active:scale-95"
+      >
+        <IconChevronRight size={20} stroke={2} />
+      </button>
+
+      {!isLightbox && (
+        <button
+          onMouseDown={e => e.stopPropagation()}
+          onClick={e => { e.stopPropagation(); setLightbox(true) }}
+          aria-label="View fullscreen"
+          className="absolute top-3 right-3 z-20
+            w-9 h-9 rounded-lg flex items-center justify-center
+            bg-black/30 hover:bg-black/60
+            border border-white/10 hover:border-white/30
+            text-white backdrop-blur-sm
+            opacity-0 group-hover:opacity-100
+            transition-all duration-200 ease-out
+            hover:scale-105 active:scale-95"
+        >
+          <IconMaximize size={16} />
+        </button>
+      )}
+
+      <div className="absolute bottom-3 inset-x-3 z-20 flex items-end justify-between gap-3 pointer-events-none">
+        {captions?.[curImage] && (
+          <p className="text-white/90 text-sm font-medium leading-snug drop-shadow max-w-[80%] line-clamp-2">
+            {captions[curImage]}
+          </p>
+        )}
+        <span className="ml-auto bg-black/50 backdrop-blur-sm text-white/90 text-xs font-semibold px-2.5 py-1 rounded-full border border-white/10 tabular-nums shrink-0">
+          {curImage + 1} / {images.length}
+        </span>
+      </div>
+
+      {children}
+    </div>
+  )
+
+  return (
+    <>
+      <div className={`${className} w-full`}>
+        <GalleryCore />
+
+        {showThumbnails && images.length > 1 && (
+          <div
+            ref={thumbsRef}
+            className="mt-2 flex items-center gap-1.5 overflow-x-auto scroll-smooth pb-1
+              scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]"
+            role="tablist"
+            aria-label="Image thumbnails"
+          >
+            {images.map((src, i) => {
+              const dist = Math.abs(i - curImage)
+              const scale = dist === 0 ? 1 : dist === 1 ? 0.81 : dist === 2 ? 0.67 : 0.58
+              const opacity = dist === 0 ? 1 : dist === 1 ? 0.75 : dist === 2 ? 0.55 : 0.4
+              return (
+                <button
+                  key={i}
+                  role="tab"
+                  aria-selected={i === curImage}
+                  aria-label={captions?.[i] ?? `Go to photo ${i + 1}`}
+                  onClick={() => goTo(i)}
+                  style={{
+                    width: 64,
+                    height: 64,
+                    flexShrink: 0,
+                    opacity,
+                    transition: 'opacity 300ms ease',
+                    position: 'relative',
+                  }}
+                  className="focus-visible:outline-none hover:opacity-100"
+                >
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      transform: `scale(${scale})`,
+                      transition: 'transform 300ms cubic-bezier(0.25,0.46,0.45,0.94)',
+                      borderRadius: 8,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <Image
+                      src={src}
+                      alt={captions?.[i] ?? `Thumbnail ${i + 1}`}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image lightbox"
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md
+            flex flex-col items-center justify-center gap-4 p-4"
+          onClick={() => setLightbox(false)}
+        >
+          <button
+            onClick={() => setLightbox(false)}
+            aria-label="Close lightbox"
+            className="absolute top-4 right-4 z-10
+              w-10 h-10 rounded-xl flex items-center justify-center
+              bg-white/10 hover:bg-white/20 border border-white/10
+              text-white transition-all duration-150 hover:scale-105 active:scale-95"
+          >
+            <IconX size={20} />
+          </button>
+
+          <div
+            className="w-full max-w-5xl"
+            onClick={e => e.stopPropagation()}
+          >
+            <GalleryCore isLightbox />
+
+            {images.length > 1 && (
+              <div className="mt-3 flex items-center gap-1.5 overflow-x-auto justify-center">
+                {images.map((src, i) => {
+                  const dist = Math.abs(i - curImage)
+                  const scale = dist === 0 ? 1 : dist === 1 ? 0.82 : dist === 2 ? 0.68 : 0.57
+                  const opacity = dist === 0 ? 1 : dist === 1 ? 0.75 : dist === 2 ? 0.55 : 0.4
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => goTo(i)}
+                      aria-label={`Go to photo ${i + 1}`}
+                      style={{
+                        width: 56,
+                        height: 56,
+                        flexShrink: 0,
+                        opacity,
+                        transition: 'opacity 300ms ease',
+                        position: 'relative',
+                      }}
+                      className="focus-visible:outline-none hover:opacity-100"
+                    >
+                      <div
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          transform: `scale(${scale})`,
+                          transition: 'transform 300ms cubic-bezier(0.25,0.46,0.45,0.94)',
+                          borderRadius: 8,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <Image
+                          src={src}
+                          alt={`Thumbnail ${i + 1}`}
+                          fill
+                          sizes="56px"
+                          className="object-cover"
+                        />
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
   )
 }

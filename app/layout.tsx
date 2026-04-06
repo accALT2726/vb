@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { Onest, Figtree } from "next/font/google";
+import { Onest } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "./components/theme-provider";
 import { cn } from "@/lib/utils";
-
-const figtree = Figtree({subsets:['latin'],variable:'--font-sans'});
 
 const onest = Onest({
   subsets: ["latin"],
@@ -14,6 +12,7 @@ const onest = Onest({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.alliancevbc.ca'),
   title: {
     default: "Alliance Volleyball Club | Toronto & York Region",
     template: "%s | Alliance Volleyball Club",
@@ -40,18 +39,36 @@ export const metadata: Metadata = {
     title: "Alliance Volleyball Club | Toronto & York Region",
     description:
       "Elite volleyball programs for youth and adults across Toronto and York Region. Clinics, leagues, camps, and rep training.",
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Alliance Volleyball Club' }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Alliance Volleyball Club",
     description: "Elite volleyball programs across Toronto & York Region.",
+    images: ['/og-image.jpg'],
   },
   robots: {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true },
   },
-};
+}
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SportsClub",
+  "name": "Alliance Volleyball Club",
+  "url": "https://www.alliancevbc.ca",
+  "email": "alliancevb2025@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Toronto",
+    "addressRegion": "ON",
+    "addressCountry": "CA",
+  },
+  "sport": "Volleyball",
+  "areaServed": ["Toronto", "Markham", "Richmond Hill", "Aurora", "Vaughan", "York Region"],
+}
 
 export default function RootLayout({
   children,
@@ -59,10 +76,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-sans", figtree.variable)} suppressHydrationWarning>
-      <body className="min-h-full flex flex-col antialiased">
+    <html lang="en" className={cn(onest.variable)} suppressHydrationWarning>
+      <body className="min-h-full flex flex-col antialiased" style={{ fontFamily: 'var(--font-onest), sans-serif' }}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
-  );
+  )
 }

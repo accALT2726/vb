@@ -1,0 +1,93 @@
+# Alliance Volleyball Club (Alliance VBC)
+> Premier volleyball club serving youth and adult athletes across Toronto and York Region, Ontario, Canada.
+
+## About
+Alliance Volleyball Club (Alliance VBC) is a community-focused volleyball organization offering structured, high-quality programs for players of all ages and skill levels. Programs run across Toronto and York Region, with locations in Richmond Hill, Markham, Aurora, and Vaughan. The club serves beginner athletes picking up a volleyball for the first time all the way through to competitive rep-level players. Alliance VBC is committed to athlete development, teamwork, sportsmanship, and building a strong volleyball community in the region.
+
+## Contact Information
+- Email: alliancevb2025@gmail.com
+- Website: https://www.alliancevbc.ca
+- Locations: Richmond Hill, Markham, Aurora, Vaughan — Toronto & York Region, Ontario, Canada
+
+## Current Registration
+Spring 2026 programs are now open for registration. Contact the club via email or through the website contact page to register for any program.
+
+## Programs
+
+### Youth Volleyball Clinic
+- Audience: Youth athletes of all ages and skill levels
+- Format: Structured drills, guided instruction, and game situations
+- Skills covered: Serving, passing, setting, attacking, and gameplay
+- Three levels available:
+  - Beginner: New to volleyball or still learning basics. Focus on passing, serving, and understanding the game.
+  - Intermediate: Has basic skills and game understanding. Can overhand serve and pass consistently. Focus on consistency, movement, and more advanced techniques.
+  - Advanced: Experienced players with strong fundamentals including overhand serving, hitting, and volleying. Focus on high-level skills, game strategy, and competitive play.
+
+### Youth House League
+- Audience: Ages 12–15
+- Format: Weekly practices and structured games in a league setting
+- Prerequisite: Completion of an intermediate-level clinic required. Solid overhand serving, passing, setting, and attacking expected.
+- Focus: Skill development, deeper game understanding, teamwork, communication, and fair play
+- Environment: Fun, inclusive, and organized
+
+### Rep Team Clinic
+- Audience: Ages 13–15, dedicated and competitive athletes
+- Format: High-intensity coach-led sessions
+- Prerequisite: Strong fundamental skills and prior competitive playing experience required
+- Focus: Advanced skill development, positional training, game strategy, decision-making under pressure, and executing skills in game-like scenarios
+- Purpose: Prepares athletes for competitive (rep) volleyball
+
+### Adult Coed League
+- Audience: Intermediate and advanced adult players
+- Format: Structured weekly games in a league format, team registration
+- Requirement: At least one female player on the court at all times
+- Ideal for: Friends, coworkers, or community groups
+- Focus: Skills, strategy, fair competition, and sportsmanship
+- Registration: Team registration — register as a group
+
+### Adult Men's League
+- Audience: Adult male players of all skill levels
+- Format: Regular games in a structured league format, team registration
+- Ideal for: Groups of friends, coworkers, or community teams
+- Focus: Teamwork, skill development, friendly competition, sportsmanship, and communication
+- Registration: Team registration — register as a group
+
+### Adult Clinic
+- Audience: Adults of all skill levels, individual registration
+- Format: Structured skill-based drills and organized game play in a social setting
+- Two levels available:
+  - Beginner: New to volleyball or limited experience. Focus on fundamentals: serving, passing, setting, and basic game rules. Supportive and social environment.
+  - Intermediate (Including Game Play): Prior volleyball experience with basic skills. Focus on refining technique, improving consistency, and developing strategic play.
+
+### Beach Volleyball
+- Audience: Youth athletes, outdoor program
+- Format: Beach-specific skill development with game play and mini-tournaments
+- Two levels available:
+  - Beginner: New to beach volleyball. Focus on serving, passing, setting, attacking, basic movement, and positioning.
+  - Intermediate: Solid basic skills including overhand serving and consistent passing. Focus on technique, court awareness, and beach-specific strategies.
+- Focus: Beach-specific movement, positioning, strategy, teamwork, communication, and sportsmanship
+
+### Summer Volleyball Camp
+- Audience: Ages 12 and up, all skill levels
+- Format: Multi-day seasonal camp with coach-led training sessions
+- Three levels available:
+  - Rep Team Players (Ages 12–14): Currently on a rep team. Advanced skill development, positional training, game strategy, and high-intensity sessions to maintain performance over summer.
+  - Beginner – Non-Rep Players: New to volleyball. Focus on fundamentals: passing, serving, setting, and basic game understanding. Fun and supportive environment.
+  - Intermediate – Non-Rep Players: Basic skills such as overhand serving and good passing. Focus on refining technique, game rules, positioning, and teamwork.
+
+### March Break Camp
+- Audience: Youth athletes of all experience levels
+- Format: Skill-focused multi-day camp during the Ontario March Break
+- Three levels available:
+  - Rep Team Players (Ages 12–14): Currently on a rep team. Advanced skill refinement, positional training, and game strategy.
+  - Beginner – Non-Rep Players (All Ages): New to volleyball. Focus on basic fundamentals: passing, serving, setting, and teamwork. Fun and supportive environment.
+  - Intermediate – Non-Rep Players (Ages 12–14): Can overhand serve and has solid passing skills. Focus on refining technique, game rules, positioning, and skill drills with game play.
+
+## Site Structure
+- / — Home page with program overview and photo gallery
+- /programs — Full program listings with detailed descriptions for all youth, adult, beach, and seasonal programs
+- /about — About the club
+- /contact — Contact form and registration inquiries
+
+## Keywords
+volleyball Toronto, volleyball York Region, volleyball Richmond Hill, volleyball Markham, volleyball Aurora, volleyball Vaughan, youth volleyball Ontario, adult volleyball league Toronto, beach volleyball youth, volleyball camp Ontario, rep volleyball training, volleyball clinic Toronto, Alliance VBC, Alliance Volleyball Club
